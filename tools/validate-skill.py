@@ -108,7 +108,7 @@ def validate(skill_dir: str) -> list[str]:
             f"description is {len(description)} characters, the limit is {MAX_DESCRIPTION}"
         )
 
-    body = text[text.find("\n---", 3) + 4:]
+    body = text[text.find("\n---", 3) + 4 :]
     if len(body.split()) > 5000:
         problems.append("SKILL.md body is very long: move detail into references/")
 

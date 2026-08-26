@@ -6,6 +6,22 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Added
+
+- `scripts/check.sh`, the local quality gate, a superset of CI: skill structure, tests,
+  both example directories, `--help` on every audit, ruff and markdownlint when present.
+- `AGENTS.md` and `CLAUDE.md`, so the repository is worked on by the same conventions it
+  documents, plus `.pre-commit-config.yaml`, `.ruff.toml` and `.markdownlint-cli2.jsonc`.
+
+### Changed
+
+- README and the four translations follow the house layout: package name as the title, one
+  language switcher line, four badges, no tagline blockquote.
+- Issue templates and the pull request template moved under `.github/`, where GitHub reads
+  them from a single place.
+- Sources formatted with ruff and cleaned of lint findings, behaviour unchanged, tests and
+  audit exit codes verified before and after.
+
 ## [0.3.0] - 2026-08-26
 
 ### Added

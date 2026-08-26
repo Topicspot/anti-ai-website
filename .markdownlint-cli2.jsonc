@@ -1,0 +1,19 @@
+{
+  "config": {
+    "MD013": false,
+    "MD033": false,
+    "MD012": false,
+    "MD036": false
+  },
+  // CLAUDE.md starts with an @AGENTS.md import, which is the documented way to keep one
+  // canonical instruction file, so MD041 does not apply to it. The pull request template
+  // opens with a section heading by design.
+  "ignores": [
+    ".venv/**",
+    "CHANGELOG.md",
+    "CLAUDE.md",
+    ".github/PULL_REQUEST_TEMPLATE.md",
+    "lychee-*/**",
+    "gitleaks*/**"
+  ]
+}

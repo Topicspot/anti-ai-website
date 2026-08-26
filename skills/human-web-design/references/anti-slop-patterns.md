@@ -8,6 +8,8 @@ Read this as a diagnostic list, not a rulebook.
 
 ---
 
+## The patterns
+
 ### Violet-to-blue gradient
 
 *Why it recurs*: it is the statistical centre of "modern tech" in training data.

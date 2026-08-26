@@ -1,20 +1,18 @@
-# Human Web Design
+# human-web-design
 
-English, or read this in [Русский](docs/README.ru.md), [Українська](docs/README.uk.md), [Español](docs/README.es.md), [简体中文](docs/README.zh-CN.md)
+<!-- human-web-design: allow punct.separator - language switcher, one line by repository convention -->
+**English** · [Русский](docs/README.ru.md) · [Українська](docs/README.uk.md) · [简体中文](docs/README.zh-CN.md) · [Español](docs/README.es.md)
 
-[![CI](https://github.com/Topicspot/anti-ai-website/actions/workflows/ci.yml/badge.svg)](https://github.com/Topicspot/anti-ai-website/actions/workflows/ci.yml)
-[![License](https://img.shields.io/badge/license-MIT-green?style=flat-square)](LICENSE)
-[![Python](https://img.shields.io/badge/python-3.9%2B-4B8BBE?style=flat-square)](https://www.python.org/)
 [![Agent Skill](https://img.shields.io/badge/agent%20skill-human--web--design-d8501a?style=flat-square)](skills/human-web-design/SKILL.md)
-[![Dependencies](https://img.shields.io/badge/dependencies-none-555555?style=flat-square)](skills/human-web-design/scripts)
+[![Python](https://img.shields.io/badge/python-3.9%2B-4B8BBE?style=flat-square)](https://www.python.org/)
+[![CI](https://github.com/Topicspot/anti-ai-website/actions/workflows/ci.yml/badge.svg)](https://github.com/Topicspot/anti-ai-website/actions/workflows/ci.yml)
+[![License](https://img.shields.io/badge/license-MIT-green?style=flat-square)](https://github.com/Topicspot/anti-ai-website/blob/main/LICENSE)
 
-An Agent Skill for building web interfaces that read as authored instead of generated,
-and for stripping the machine-default tells out of pages that already exist.
-Deterministic audits, no dependencies.
+`human-web-design` is an Agent Skill for building web interfaces that read as authored
+instead of generated, and for stripping the machine-default tells out of pages that
+already exist. Deterministic audits, standard library only.
 
 ![audit-ai-slop reporting the generated hero and passing the art-directed one](https://raw.githubusercontent.com/Topicspot/anti-ai-website/main/assets/demo.gif)
-
-> Make AI-built websites feel designed, not generated.
 
 The skill gives an agent four things it does not have by default: art direction it has
 to commit to in writing, a typographic system with reasons behind it, copy rules that
@@ -155,7 +153,7 @@ Suppressions without a reason are ignored and still report.
 
 ## Repository structure
 
-```
+```text
 skills/human-web-design/
 ├── SKILL.md                    entry point, workflow, non-negotiables
 ├── references/

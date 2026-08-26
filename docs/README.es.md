@@ -1,6 +1,7 @@
-# Human Web Design
+# human-web-design
 
-[English](../README.md), [Русский](README.ru.md), [Українська](README.uk.md), Español, [简体中文](README.zh-CN.md)
+<!-- human-web-design: allow punct.separator - selector de idioma, una sola línea por convención del repositorio -->
+[English](../README.md) · [Русский](README.ru.md) · [Українська](README.uk.md) · [简体中文](README.zh-CN.md) · **Español**
 
 Un Agent Skill para construir interfaces web que se lean como dirigidas por una
 persona en lugar de generadas, y para limpiar las páginas que ya existen. Auditorías
@@ -166,3 +167,7 @@ de dar por hecho que la validación oficial ocurrió.
 ## Licencia
 
 MIT, ver [`LICENSE`](../LICENSE).
+
+---
+
+[Documentación completa](../README.md): en el README en inglés.

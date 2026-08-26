@@ -1,6 +1,7 @@
-# Human Web Design
+# human-web-design
 
-[English](../README.md), [Русский](README.ru.md), [Українська](README.uk.md), [Español](README.es.md), 简体中文
+<!-- human-web-design: allow punct.separator - 语言切换器，按仓库约定写成一行 -->
+[English](../README.md) · [Русский](README.ru.md) · [Українська](README.uk.md) · **简体中文** · [Español](README.es.md)
 
 一个 Agent Skill：让网页界面看起来像人设计的，而不是生成的；也用来清理已经上线的页面。
 检查是确定性的，没有任何依赖。
@@ -154,3 +155,7 @@ python -m unittest discover -s tests -v
 ## 许可
 
 MIT，见 [`LICENSE`](../LICENSE)。
+
+---
+
+[完整文档](../README.md)在英文 README 中。

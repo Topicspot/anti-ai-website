@@ -1,6 +1,7 @@
-# Human Web Design
+# human-web-design
 
-[English](../README.md), [Русский](README.ru.md), Українська, [Español](README.es.md), [简体中文](README.zh-CN.md)
+<!-- human-web-design: allow punct.separator - перемикач мов, один рядок за конвенцією репозиторію -->
+[English](../README.md) · [Русский](README.ru.md) · **Українська** · [简体中文](README.zh-CN.md) · [Español](README.es.md)
 
 Agent Skill для вебінтерфейсів, які читаються як зроблені людиною, а не згенеровані, і
 для чищення сторінок, які вже написані. Детерміновані перевірки, без залежностей.
@@ -162,3 +163,7 @@ python -m unittest discover -s tests -v
 ## Ліцензія
 
 MIT, див. [`LICENSE`](../LICENSE).
+
+---
+
+Повна документація: [англійський README](../README.md).

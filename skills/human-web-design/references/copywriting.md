@@ -65,7 +65,7 @@ The goal is prose that sounds spoken, not prose with characters removed.
 **Em dashes** are the strongest tell, because models use them where a writer
 would use a full stop. Fix by splitting or cutting, not by swapping in a comma.
 
-```
+```text
 Bad     Build faster — without sacrificing quality
 Better  Build faster without sacrificing quality
 
@@ -87,7 +87,7 @@ work disguised as punctuation. Use two elements and real spacing.
 card titles, tooltips of a few words, and form hints of a fragment take no period.
 Full sentences in body copy, paragraphs, and multi-sentence tooltips do.
 
-```
+```text
 Bad     Built for modern teams.        Bad     Save changes.
 Better  Built for modern teams         Better  Save changes
 ```
@@ -102,7 +102,7 @@ labels and placeholders, tooltips, empty and error states, modal copy, mobile-on
 text, `alt` and `aria-label`, page metadata, and content or locale files. Rewrite the
 text itself. Hiding a period with CSS, a pseudo-element, or an overlay is not a fix.
 
-```
+```text
 Ми вже вміємо AI.   ->  Ми вже вміємо AI
 Ідея.               ->  Ідея
 ```

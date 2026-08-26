@@ -1,6 +1,7 @@
-# Human Web Design
+# human-web-design
 
-[English](../README.md), Русский, [Українська](README.uk.md), [Español](README.es.md), [简体中文](README.zh-CN.md)
+<!-- human-web-design: allow punct.separator - переключатель языков, одна строка по конвенции репозитория -->
+[English](../README.md) · **Русский** · [Українська](README.uk.md) · [简体中文](README.zh-CN.md) · [Español](README.es.md)
 
 Agent Skill для веб-интерфейсов, которые читаются как сделанные человеком, а не
 сгенерированные, и для чистки страниц, которые уже написаны. Детерминированные
@@ -151,7 +152,7 @@ python skills/human-web-design/scripts/audit-ai-slop.py src/ --html reports/slop
 
 ## Структура репозитория
 
-```
+```text
 skills/human-web-design/
 ├── SKILL.md                    точка входа, оба режима, жёсткие правила
 ├── references/
@@ -183,3 +184,7 @@ python -m unittest discover -s tests -v
 ## Лицензия
 
 MIT, см. [`LICENSE`](../LICENSE).
+
+---
+
+Полная документация: [английский README](../README.md).
