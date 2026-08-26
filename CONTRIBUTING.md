@@ -77,9 +77,11 @@ Examples earn their place by being scanned in CI. A generated sample belongs in
 ## Pull requests
 
 - Branch from `main`, one topic per pull request
-- Run the tests and the validator before pushing
+- Run `bash scripts/check.sh` before pushing, the same list CI runs
 - Describe the design reasoning, not only the diff
 - Update `CHANGELOG.md` under `Unreleased` for anything user visible
+- If you change terminal output, regenerate the demo with `python scripts/demo_gif.py`
+  (needs Pillow). The GIF is recorded from real runs, never drawn by hand.
 
 The pull request template asks for the reasoning behind a rule change. It is the part
 reviewers read first.

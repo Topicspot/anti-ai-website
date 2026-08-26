@@ -9,6 +9,9 @@ deterministas, sin dependencias.
 
 ![audit-ai-slop reportando el hero generado y aprobando el dirigido](https://raw.githubusercontent.com/Topicspot/anti-ai-website/main/assets/demo.gif)
 
+La grabación se genera desde ejecuciones reales con `scripts/demo_gif.py`, así que no
+puede alejarse de lo que las auditorías imprimen de verdad.
+
 > Make AI-built websites feel designed, not generated.
 
 El skill le da al agente cuatro cosas que no tiene por defecto: una dirección de arte

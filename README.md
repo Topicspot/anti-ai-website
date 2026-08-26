@@ -14,6 +14,9 @@ already exist. Deterministic audits, standard library only.
 
 ![audit-ai-slop reporting the generated hero and passing the art-directed one](https://raw.githubusercontent.com/Topicspot/anti-ai-website/main/assets/demo.gif)
 
+The recording is generated from real runs by `scripts/demo_gif.py`, so it cannot drift
+away from what the audits actually print.
+
 The skill gives an agent four things it does not have by default: art direction it has
 to commit to in writing, a typographic system with reasons behind it, copy rules that
 force specifics, and three scripts that find the mechanical tells. It works in both
