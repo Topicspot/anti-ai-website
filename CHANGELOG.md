@@ -10,6 +10,8 @@ All notable changes to this project are documented here. The format follows
 
 - `scripts/check.sh`, the local quality gate, a superset of CI: skill structure, tests,
   both example directories, `--help` on every audit, ruff and markdownlint when present.
+- `scripts/demo_gif.py`, which renders `assets/demo.gif` from real audit runs, so the
+  README recording cannot drift away from the output the audits produce.
 - `AGENTS.md` and `CLAUDE.md`, so the repository is worked on by the same conventions it
   documents, plus `.pre-commit-config.yaml`, `.ruff.toml` and `.markdownlint-cli2.jsonc`.
 

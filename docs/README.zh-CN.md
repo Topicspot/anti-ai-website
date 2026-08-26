@@ -8,6 +8,8 @@
 
 ![audit-ai-slop 报告生成版 hero，并让人工指导版通过](https://raw.githubusercontent.com/Topicspot/anti-ai-website/main/assets/demo.gif)
 
+录屏由 `scripts/demo_gif.py` 基于真实运行生成，因此不会与审计的实际输出脱节。
+
 > Make AI-built websites feel designed, not generated.
 
 这个 skill 给 agent 四样默认没有的东西：写在代码之前的美术方向、有理由支撑的字体系统、

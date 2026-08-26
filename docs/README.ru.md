@@ -9,6 +9,9 @@ Agent Skill для веб-интерфейсов, которые читаютс�
 
 ![audit-ai-slop находит проблемы в сгенерированном hero и пропускает переписанный](https://raw.githubusercontent.com/Topicspot/anti-ai-website/main/assets/demo.gif)
 
+Запись собрана из реальных прогонов скриптом `scripts/demo_gif.py`, поэтому она не может
+разойтись с настоящим выводом аудитов.
+
 > Make AI-built websites feel designed, not generated.
 
 Скилл даёт агенту четыре вещи, которых у него нет по умолчанию: арт-дирекшн, который
