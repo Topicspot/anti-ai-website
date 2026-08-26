@@ -29,7 +29,7 @@ Rules:
 
 - the comment sits on the flagged line or the line directly above it
 - `allow <code>` where the code is the one reported, or `allow *` for the whole line
-- the ` — <reason>` part is required; bare suppressions are ignored and still report
+- the reason after the dash is required; bare suppressions are ignored and still report
 - suppressing more than a handful of findings in one file means the rule is wrong for
   this project. Open an issue instead of scattering comments
 

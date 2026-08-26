@@ -3,6 +3,7 @@
 
 Reports findings, never rewrites files. Exit codes: 0 clean, 1 findings, 2 usage error.
 """
+
 from __future__ import annotations
 
 import argparse
@@ -11,17 +12,44 @@ import json
 import os
 import re
 import sys
+from collections.abc import Iterable, Iterator
 from dataclasses import dataclass
-from typing import Iterable, Iterator
 
 DEFAULT_EXTENSIONS = (
-    ".html", ".htm", ".jsx", ".tsx", ".js", ".ts", ".mjs", ".cjs",
-    ".vue", ".svelte", ".astro", ".md", ".mdx", ".css", ".scss", ".json",
+    ".html",
+    ".htm",
+    ".jsx",
+    ".tsx",
+    ".js",
+    ".ts",
+    ".mjs",
+    ".cjs",
+    ".vue",
+    ".svelte",
+    ".astro",
+    ".md",
+    ".mdx",
+    ".css",
+    ".scss",
+    ".json",
 )
 
 DEFAULT_EXCLUDES = (
-    ".git", "node_modules", "dist", "build", "out", ".next", ".nuxt", ".svelte-kit",
-    "vendor", "coverage", "__pycache__", ".venv", "venv", ".cache", "public/assets",
+    ".git",
+    "node_modules",
+    "dist",
+    "build",
+    "out",
+    ".next",
+    ".nuxt",
+    ".svelte-kit",
+    "vendor",
+    "coverage",
+    "__pycache__",
+    ".venv",
+    "venv",
+    ".cache",
+    "public/assets",
 )
 
 SUPPRESSION_RE = re.compile(
@@ -71,13 +99,23 @@ def build_parser(description: str, epilog: str = "") -> argparse.ArgumentParser:
         epilog=epilog,
         formatter_class=argparse.RawDescriptionHelpFormatter,
     )
-    parser.add_argument("paths", nargs="*", default=["."], help="files or directories to scan (default: .)")
-    parser.add_argument("--ext", help="comma separated extensions to scan, overrides the default set")
-    parser.add_argument("--exclude", help="comma separated directory names to skip, added to the defaults")
+    parser.add_argument(
+        "paths", nargs="*", default=["."], help="files or directories to scan (default: .)"
+    )
+    parser.add_argument(
+        "--ext", help="comma separated extensions to scan, overrides the default set"
+    )
+    parser.add_argument(
+        "--exclude", help="comma separated directory names to skip, added to the defaults"
+    )
     parser.add_argument("--format", choices=("text", "json"), default="text", help="output format")
-    parser.add_argument("--max-findings", type=int, default=0, help="stop after N findings (0 = no limit)")
+    parser.add_argument(
+        "--max-findings", type=int, default=0, help="stop after N findings (0 = no limit)"
+    )
     parser.add_argument("--quiet", action="store_true", help="print findings only, no summary")
-    parser.add_argument("--html", metavar="PATH", help="also write a self-contained HTML report to PATH")
+    parser.add_argument(
+        "--html", metavar="PATH", help="also write a self-contained HTML report to PATH"
+    )
     parser.add_argument("--code", help="comma separated rule codes to keep, e.g. punct.ui-period")
     return parser
 
@@ -94,7 +132,9 @@ def resolve_excludes(raw: str | None) -> tuple[str, ...]:
     return DEFAULT_EXCLUDES + tuple(p for p in extra if p)
 
 
-def iter_files(paths: Iterable[str], extensions: tuple[str, ...], excludes: tuple[str, ...]) -> Iterator[str]:
+def iter_files(
+    paths: Iterable[str], extensions: tuple[str, ...], excludes: tuple[str, ...]
+) -> Iterator[str]:
     seen: set[str] = set()
     for raw in paths:
         if os.path.isfile(raw):
@@ -124,7 +164,7 @@ def iter_files(paths: Iterable[str], extensions: tuple[str, ...], excludes: tupl
 
 def read_lines(path: str) -> list[str] | None:
     try:
-        with open(path, "r", encoding="utf-8") as handle:
+        with open(path, encoding="utf-8") as handle:
             return handle.read().splitlines()
     except (UnicodeDecodeError, OSError):
         return None
@@ -200,7 +240,11 @@ def prose_segments(path: str, lines: list[str]) -> list[Segment]:
                 segments.append(Segment(text, index, match.start(1) + 1, "prose"))
         for match in STRING_RE.finditer(line):
             text = match.group(2)
-            if " " in text and WORDY_RE.search(text) and not text.startswith(("http", "/", "./", "@")):
+            if (
+                " " in text
+                and WORDY_RE.search(text)
+                and not text.startswith(("http", "/", "./", "@"))
+            ):
                 segments.append(Segment(text, index, match.start(2) + 1, "string"))
     return segments
 
@@ -240,7 +284,7 @@ def write_html_report(path: str, findings: list[Finding], scanned: int, tool: st
     import collections
     import datetime
 
-    grouped: "collections.OrderedDict[str, list[Finding]]" = collections.OrderedDict()
+    grouped: collections.OrderedDict[str, list[Finding]] = collections.OrderedDict()
     for finding in findings:
         grouped.setdefault(finding.path, []).append(finding)
 
@@ -343,6 +387,7 @@ def offset_to_position(offsets: list[int], offset: int) -> tuple[int, int]:
     index = max(index, 0)
     return index + 1, offset - offsets[index] + 1
 
+
 TOOL = "audit-ai-slop"
 
 DESCRIPTION = """Report the visual and verbal patterns that AI web output reaches for
@@ -431,11 +476,17 @@ GRADIENT_CLASS_RE = re.compile(
     r"\bfrom-(?:violet|purple|fuchsia|indigo|blue)-\d{3}\b[^\"'\n]*\bto-(?:blue|purple|violet|indigo|pink|cyan)-\d{3}\b"
 )
 GRADIENT_CSS_RE = re.compile(r"linear-gradient\([^)]*(#[0-9a-fA-F]{6}|rgb|hsl)[^)]*\)")
-PURPLE_HEX_RE = re.compile(r"#(?:6|7|8|9)[0-9a-f](?:2|3|4|5)[0-9a-f](?:e|f)[0-9a-f]\b", re.IGNORECASE)
-GLOW_RE = re.compile(r"\b(?:blur-3xl|blur-\[\d{3,}px\]|drop-shadow-\[0_0_|shadow-\[0_0_)", re.IGNORECASE)
+PURPLE_HEX_RE = re.compile(
+    r"#(?:6|7|8|9)[0-9a-f](?:2|3|4|5)[0-9a-f](?:e|f)[0-9a-f]\b", re.IGNORECASE
+)
+GLOW_RE = re.compile(
+    r"\b(?:blur-3xl|blur-\[\d{3,}px\]|drop-shadow-\[0_0_|shadow-\[0_0_)", re.IGNORECASE
+)
 GLASS_RE = re.compile(r"\bbackdrop-blur(?:-\w+)?\b")
 BADGE_RE = re.compile(r"\brounded-full\b[^\"'\n]*\b(?:px-\d|py-\d)", re.IGNORECASE)
-ICON_SQUARE_RE = re.compile(r"\b(?:h|size)-1[0-2]\b[^\"'\n]*\brounded-(?:lg|xl|2xl)\b[^\"'\n]*\bbg-")
+ICON_SQUARE_RE = re.compile(
+    r"\b(?:h|size)-1[0-2]\b[^\"'\n]*\brounded-(?:lg|xl|2xl)\b[^\"'\n]*\bbg-"
+)
 CARD_CLASS_RE = re.compile(r"\brounded-(?:lg|xl|2xl|3xl)\b[^\"'\n]*\b(?:border|shadow|bg-)")
 FAKE_METRIC_RE = re.compile(
     r"(\b\d[\d,.]*\s?[kKmM]?\+?\s*(?:customers|users|teams|companies|developers|downloads|businesses)\b"
@@ -445,7 +496,7 @@ FAKE_METRIC_RE = re.compile(
     re.IGNORECASE,
 )
 EMOJI_RE = re.compile(
-    "[\U0001F300-\U0001FAFF\U00002600-\U000027BF\U0001F1E6-\U0001F1FF\u2B00-\u2BFF\uFE0F]"
+    "[\U0001f300-\U0001faff\U00002600-\U000027bf\U0001f1e6-\U0001f1ff\u2b00-\u2bff\ufe0f]"
 )
 LOREM_RE = re.compile(r"\blorem ipsum\b", re.IGNORECASE)
 GRADIENT_TEXT_RE = re.compile(
@@ -491,14 +542,22 @@ def check_copy(path: str, lines: list[str], segments: list[Segment]) -> list[Fin
             claimed.append((index, end))
             add(seg, index, "slop.phrase", f"'{phrase}': {why}")
         for match in FAKE_METRIC_RE.finditer(seg.text):
-            add(seg, match.start(), "slop.metric",
-                f"claim '{match.group(0).strip()}': ship it only if it is measured and current")
+            add(
+                seg,
+                match.start(),
+                "slop.metric",
+                f"claim '{match.group(0).strip()}': ship it only if it is measured and current",
+            )
         for match in LOREM_RE.finditer(seg.text):
             add(seg, match.start(), "slop.placeholder", "placeholder copy left in the page")
         if seg.kind == "prose":
             for match in EMOJI_RE.finditer(seg.text):
-                add(seg, match.start(), "slop.emoji",
-                    "emoji in UI text: use a real icon family, or nothing")
+                add(
+                    seg,
+                    match.start(),
+                    "slop.emoji",
+                    "emoji in UI text: use a real icon family, or nothing",
+                )
     return findings
 
 
@@ -518,48 +577,113 @@ def check_visuals(path: str, lines: list[str]) -> list[Finding]:
         if match:
             numbered.append((line_no, match.start() + 1))
         for match in GRADIENT_CLASS_RE.finditer(line):
-            add(line_no, match.start() + 1, "slop.gradient",
-                "violet/blue gradient: the default AI accent, so justify it or source colour from the brand", line)
+            add(
+                line_no,
+                match.start() + 1,
+                "slop.gradient",
+                "violet/blue gradient: the default AI accent, so justify it or source colour from the brand",
+                line,
+            )
         for match in GRADIENT_CSS_RE.finditer(line):
             if PURPLE_HEX_RE.search(match.group(0)):
-                add(line_no, match.start() + 1, "slop.gradient",
-                    "purple gradient in CSS: check the colour comes from the brand, not from habit", line)
+                add(
+                    line_no,
+                    match.start() + 1,
+                    "slop.gradient",
+                    "purple gradient in CSS: check the colour comes from the brand, not from habit",
+                    line,
+                )
         for match in GLOW_RE.finditer(line):
-            add(line_no, match.start() + 1, "slop.glow",
-                "ambient glow or heavy blur: what emits this light? if nothing, the composition needs the work", line)
+            add(
+                line_no,
+                match.start() + 1,
+                "slop.glow",
+                "ambient glow or heavy blur: what emits this light? if nothing, the composition needs the work",
+                line,
+            )
         for match in GLASS_RE.finditer(line):
-            add(line_no, match.start() + 1, "slop.glass",
-                "backdrop blur: keep it where a real layer floats over real content", line)
+            add(
+                line_no,
+                match.start() + 1,
+                "slop.glass",
+                "backdrop blur: keep it where a real layer floats over real content",
+                line,
+            )
         for match in ICON_SQUARE_RE.finditer(line):
-            add(line_no, match.start() + 1, "slop.icon-square",
-                "icon in a rounded square: try the icon alone, a number, or nothing", line)
+            add(
+                line_no,
+                match.start() + 1,
+                "slop.icon-square",
+                "icon in a rounded square: try the icon alone, a number, or nothing",
+                line,
+            )
         if BADGE_RE.search(line) and re.search(r"\b(?:New|Beta|AI|Pro|Coming soon)\b", line):
             match = BADGE_RE.search(line)
-            add(line_no, match.start() + 1, "slop.badge",
-                "decorative badge near a headline: keep one, only if it carries status the reader acts on", line)
+            add(
+                line_no,
+                match.start() + 1,
+                "slop.badge",
+                "decorative badge near a headline: keep one, only if it carries status the reader acts on",
+                line,
+            )
 
         for match in GRADIENT_TEXT_RE.finditer(line):
-            add(line_no, match.start() + 1, "slop.gradient-text",
-                "gradient-clipped headline: a headline earns attention through words, scale, and space", line)
+            add(
+                line_no,
+                match.start() + 1,
+                "slop.gradient-text",
+                "gradient-clipped headline: a headline earns attention through words, scale, and space",
+                line,
+            )
         for match in STATUS_DOT_RE.finditer(line):
-            add(line_no, match.start() + 1, "slop.status-dot",
-                "pulsing dot: animate it only when it reports live state the reader acts on", line)
+            add(
+                line_no,
+                match.start() + 1,
+                "slop.status-dot",
+                "pulsing dot: animate it only when it reports live state the reader acts on",
+                line,
+            )
         for match in LEFT_BORDER_RE.finditer(line):
-            add(line_no, match.start() + 1, "slop.left-border",
-                "coloured left-border callout: one aside per page at most, the rest is body text", line)
+            add(
+                line_no,
+                match.start() + 1,
+                "slop.left-border",
+                "coloured left-border callout: one aside per page at most, the rest is body text",
+                line,
+            )
         for match in PASTEL_TILE_RE.finditer(line):
-            add(line_no, match.start() + 1, "slop.pastel-tile",
-                "pastel icon tile: the tint carries no meaning, try the icon alone on the page surface", line)
+            add(
+                line_no,
+                match.start() + 1,
+                "slop.pastel-tile",
+                "pastel icon tile: the tint carries no meaning, try the icon alone on the page surface",
+                line,
+            )
         for match in OVER_ROUND_RE.finditer(line):
-            add(line_no, match.start() + 1, "slop.over-round",
-                "very large corner radius: pick one radius scale and keep cards on it", line)
+            add(
+                line_no,
+                match.start() + 1,
+                "slop.over-round",
+                "very large corner radius: pick one radius scale and keep cards on it",
+                line,
+            )
         for match in BIG_SHADOW_RE.finditer(line):
-            add(line_no, match.start() + 1, "slop.big-shadow",
-                "oversized shadow: elevation should match how far the surface actually floats", line)
+            add(
+                line_no,
+                match.start() + 1,
+                "slop.big-shadow",
+                "oversized shadow: elevation should match how far the surface actually floats",
+                line,
+            )
         for match in KICKER_RE.finditer(line):
-            add(line_no, match.start() + 1, "slop.kicker",
+            add(
+                line_no,
+                match.start() + 1,
+                "slop.kicker",
                 "uppercase tracked kicker above a heading: keep it when it names a real section, "
-                "not as decoration on every block", line)
+                "not as decoration on every block",
+                line,
+            )
 
         for match in CARD_CLASS_RE.finditer(line):
             key = re.sub(r"\s+", " ", match.group(0)).strip()
@@ -570,25 +694,35 @@ def check_visuals(path: str, lines: list[str]) -> list[Finding]:
     if len(numbered) >= 3:
         line_no, col = numbered[0]
         if not suppressed(lines, line_no, "slop.section-number"):
-            findings.append(Finding(
-                path, line_no, col, "slop.section-number",
-                f"{len(numbered)} sections numbered 01/02/03 (lines "
-                f"{', '.join(str(n) for n, _ in numbered[:6])}): number steps the reader follows, "
-                "not sections they scroll past",
-                lines[line_no - 1],
-            ))
+            findings.append(
+                Finding(
+                    path,
+                    line_no,
+                    col,
+                    "slop.section-number",
+                    f"{len(numbered)} sections numbered 01/02/03 (lines "
+                    f"{', '.join(str(n) for n, _ in numbered[:6])}): number steps the reader follows, "
+                    "not sections they scroll past",
+                    lines[line_no - 1],
+                )
+            )
 
     for key, occurrences in card_classes.items():
         if len(occurrences) >= 3:
             line_no = occurrences[0]
             if suppressed(lines, line_no, "slop.card-wall"):
                 continue
-            findings.append(Finding(
-                path, line_no, 1, "slop.card-wall",
-                f"{len(occurrences)} identical card shells in this file (lines "
-                f"{', '.join(str(n) for n in occurrences[:6])}): are the items peers, or is this a list or a table?",
-                key,
-            ))
+            findings.append(
+                Finding(
+                    path,
+                    line_no,
+                    1,
+                    "slop.card-wall",
+                    f"{len(occurrences)} identical card shells in this file (lines "
+                    f"{', '.join(str(n) for n in occurrences[:6])}): are the items peers, or is this a list or a table?",
+                    key,
+                )
+            )
     return findings
 
 

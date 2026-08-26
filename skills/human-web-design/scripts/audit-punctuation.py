@@ -3,6 +3,7 @@
 
 Reports findings, never rewrites files. Exit codes: 0 clean, 1 findings, 2 usage error.
 """
+
 from __future__ import annotations
 
 import argparse
@@ -11,17 +12,44 @@ import json
 import os
 import re
 import sys
+from collections.abc import Iterable, Iterator
 from dataclasses import dataclass
-from typing import Iterable, Iterator
 
 DEFAULT_EXTENSIONS = (
-    ".html", ".htm", ".jsx", ".tsx", ".js", ".ts", ".mjs", ".cjs",
-    ".vue", ".svelte", ".astro", ".md", ".mdx", ".css", ".scss", ".json",
+    ".html",
+    ".htm",
+    ".jsx",
+    ".tsx",
+    ".js",
+    ".ts",
+    ".mjs",
+    ".cjs",
+    ".vue",
+    ".svelte",
+    ".astro",
+    ".md",
+    ".mdx",
+    ".css",
+    ".scss",
+    ".json",
 )
 
 DEFAULT_EXCLUDES = (
-    ".git", "node_modules", "dist", "build", "out", ".next", ".nuxt", ".svelte-kit",
-    "vendor", "coverage", "__pycache__", ".venv", "venv", ".cache", "public/assets",
+    ".git",
+    "node_modules",
+    "dist",
+    "build",
+    "out",
+    ".next",
+    ".nuxt",
+    ".svelte-kit",
+    "vendor",
+    "coverage",
+    "__pycache__",
+    ".venv",
+    "venv",
+    ".cache",
+    "public/assets",
 )
 
 SUPPRESSION_RE = re.compile(
@@ -71,13 +99,23 @@ def build_parser(description: str, epilog: str = "") -> argparse.ArgumentParser:
         epilog=epilog,
         formatter_class=argparse.RawDescriptionHelpFormatter,
     )
-    parser.add_argument("paths", nargs="*", default=["."], help="files or directories to scan (default: .)")
-    parser.add_argument("--ext", help="comma separated extensions to scan, overrides the default set")
-    parser.add_argument("--exclude", help="comma separated directory names to skip, added to the defaults")
+    parser.add_argument(
+        "paths", nargs="*", default=["."], help="files or directories to scan (default: .)"
+    )
+    parser.add_argument(
+        "--ext", help="comma separated extensions to scan, overrides the default set"
+    )
+    parser.add_argument(
+        "--exclude", help="comma separated directory names to skip, added to the defaults"
+    )
     parser.add_argument("--format", choices=("text", "json"), default="text", help="output format")
-    parser.add_argument("--max-findings", type=int, default=0, help="stop after N findings (0 = no limit)")
+    parser.add_argument(
+        "--max-findings", type=int, default=0, help="stop after N findings (0 = no limit)"
+    )
     parser.add_argument("--quiet", action="store_true", help="print findings only, no summary")
-    parser.add_argument("--html", metavar="PATH", help="also write a self-contained HTML report to PATH")
+    parser.add_argument(
+        "--html", metavar="PATH", help="also write a self-contained HTML report to PATH"
+    )
     parser.add_argument("--code", help="comma separated rule codes to keep, e.g. punct.ui-period")
     return parser
 
@@ -94,7 +132,9 @@ def resolve_excludes(raw: str | None) -> tuple[str, ...]:
     return DEFAULT_EXCLUDES + tuple(p for p in extra if p)
 
 
-def iter_files(paths: Iterable[str], extensions: tuple[str, ...], excludes: tuple[str, ...]) -> Iterator[str]:
+def iter_files(
+    paths: Iterable[str], extensions: tuple[str, ...], excludes: tuple[str, ...]
+) -> Iterator[str]:
     seen: set[str] = set()
     for raw in paths:
         if os.path.isfile(raw):
@@ -124,7 +164,7 @@ def iter_files(paths: Iterable[str], extensions: tuple[str, ...], excludes: tupl
 
 def read_lines(path: str) -> list[str] | None:
     try:
-        with open(path, "r", encoding="utf-8") as handle:
+        with open(path, encoding="utf-8") as handle:
             return handle.read().splitlines()
     except (UnicodeDecodeError, OSError):
         return None
@@ -200,7 +240,11 @@ def prose_segments(path: str, lines: list[str]) -> list[Segment]:
                 segments.append(Segment(text, index, match.start(1) + 1, "prose"))
         for match in STRING_RE.finditer(line):
             text = match.group(2)
-            if " " in text and WORDY_RE.search(text) and not text.startswith(("http", "/", "./", "@")):
+            if (
+                " " in text
+                and WORDY_RE.search(text)
+                and not text.startswith(("http", "/", "./", "@"))
+            ):
                 segments.append(Segment(text, index, match.start(2) + 1, "string"))
     return segments
 
@@ -240,7 +284,7 @@ def write_html_report(path: str, findings: list[Finding], scanned: int, tool: st
     import collections
     import datetime
 
-    grouped: "collections.OrderedDict[str, list[Finding]]" = collections.OrderedDict()
+    grouped: collections.OrderedDict[str, list[Finding]] = collections.OrderedDict()
     for finding in findings:
         grouped.setdefault(finding.path, []).append(finding)
 
@@ -343,6 +387,7 @@ def offset_to_position(offsets: list[int], offset: int) -> tuple[int, int]:
     index = max(index, 0)
     return index + 1, offset - offsets[index] + 1
 
+
 TOOL = "audit-punctuation"
 
 DESCRIPTION = """Report punctuation habits that mark machine-written web copy.
@@ -382,7 +427,21 @@ DISPLAY_TAGS = re.compile(
 )
 # text in these may be a real sentence, so only short strings are labels
 BODY_TAGS = frozenset(
-    "p span strong em li option caption figcaption td label small blockquote div".split()
+    [
+        "p",
+        "span",
+        "strong",
+        "em",
+        "li",
+        "option",
+        "caption",
+        "figcaption",
+        "td",
+        "label",
+        "small",
+        "blockquote",
+        "div",
+    ]
 )
 # one visual line of a heading: the fragments a split headline is written as
 FRAGMENT_RE = re.compile(r"[^<>{}\n]{2,120}")
@@ -409,7 +468,7 @@ def is_ui_label(text: str, display: bool = False) -> bool:
     three words or at fifteen, and it still takes no terminal period. Elsewhere
     the length ceiling keeps ordinary body sentences out of the report.
     """
-    stripped = re.sub(r"\s+", " ", text).strip().strip("\u201c\u201d\"\u2019")
+    stripped = re.sub(r"\s+", " ", text).strip().strip('\u201c\u201d"\u2019')
     if not re.search(r"[^\W\d_]", stripped, re.UNICODE):
         return False  # punctuation only, such as a decorative full stop in its own span
     if not stripped.endswith(".") or stripped.endswith(("..", "etc.", "e.g.", "i.e.")):
@@ -436,35 +495,63 @@ def check_segments(path: str, lines: list[str], segments: list[Segment]) -> list
 
         for index, char in enumerate(text):
             if char == "\u2014":
-                add(seg, index, "punct.em-dash",
-                    "em dash: split the sentence or cut the weaker half instead of swapping the character")
+                add(
+                    seg,
+                    index,
+                    "punct.em-dash",
+                    "em dash: split the sentence or cut the weaker half instead of swapping the character",
+                )
 
         for match in EN_DASH_SEPARATOR_RE.finditer(text):
-            add(seg, match.start(), "punct.en-dash",
-                "en dash used as a separator: keep it for ranges, rewrite the sentence here")
+            add(
+                seg,
+                match.start(),
+                "punct.en-dash",
+                "en dash used as a separator: keep it for ranges, rewrite the sentence here",
+            )
 
         for match in SEPARATOR_RE.finditer(text):
             if match.group(1) == "/" and seg.kind == "string":
                 continue
-            add(seg, match.start(1), "punct.separator",
-                f"decorative separator {match.group(1)!r} in copy: use two elements and real spacing")
+            add(
+                seg,
+                match.start(1),
+                "punct.separator",
+                f"decorative separator {match.group(1)!r} in copy: use two elements and real spacing",
+            )
 
         if seg.kind == "prose":
             for match in SCARE_QUOTE_RE.finditer(text):
-                add(seg, match.start(), "punct.scare-quote",
-                    "quotation marks around an ordinary word read as apologetic: commit to the word or cut it")
+                add(
+                    seg,
+                    match.start(),
+                    "punct.scare-quote",
+                    "quotation marks around an ordinary word read as apologetic: commit to the word or cut it",
+                )
             if not path.endswith((".md", ".mdx")):
                 for match in STRAIGHT_APOSTROPHE_RE.finditer(text):
-                    add(seg, match.start() + 1, "punct.straight-apostrophe",
-                        "straight apostrophe in rendered copy: use the typographic apostrophe")
+                    add(
+                        seg,
+                        match.start() + 1,
+                        "punct.straight-apostrophe",
+                        "straight apostrophe in rendered copy: use the typographic apostrophe",
+                    )
             for match in ELLIPSIS_RE.finditer(text):
-                add(seg, match.start(), "punct.ellipsis",
-                    "ellipsis in copy usually marks an unfinished sentence: keep it for truncation only")
+                add(
+                    seg,
+                    match.start(),
+                    "punct.ellipsis",
+                    "ellipsis in copy usually marks an unfinished sentence: keep it for truncation only",
+                )
 
         exclamations = text.count("!")
         if exclamations >= 2 and seg.kind == "prose":
-            add(seg, text.index("!"), "punct.exclamation",
-                f"{exclamations} exclamation marks in one line: at most one per page, in something a person says")
+            add(
+                seg,
+                text.index("!"),
+                "punct.exclamation",
+                f"{exclamations} exclamation marks in one line: at most one per page, in something a person says",
+            )
 
     return findings
 
@@ -502,7 +589,7 @@ def check_ui_strings(path: str, lines: list[str]) -> list[Finding]:
             close = text_blob.find(f"</{tag}>", match.end())
             if close == -1 or close - match.end() > 600:
                 continue
-            inner = text_blob[match.end():close]
+            inner = text_blob[match.end() : close]
             inner_start = match.end()
             flat = strip_tags(inner)
             if "{" in flat or "}" in flat:
@@ -512,11 +599,15 @@ def check_ui_strings(path: str, lines: list[str]) -> list[Finding]:
                 offset = inner_start + len(inner.rstrip()) - 1
                 line_no, col = offset_to_position(offsets, max(inner_start, offset))
                 element_line = line_no
-                add(line_no, col, "punct.ui-period",
+                add(
+                    line_no,
+                    col,
+                    "punct.ui-period",
                     f"<{tag}> copy ends with a period: display and short UI copy take none",
-                    flat)
+                    flat,
+                )
 
-            if not display or "\n" not in inner and "<" not in inner:
+            if not display or ("\n" not in inner and "<" not in inner):
                 continue
             # a headline split across lines or <br> carries no period on any line
             for fragment in FRAGMENT_RE.finditer(inner):
@@ -526,24 +617,38 @@ def check_ui_strings(path: str, lines: list[str]) -> list[Finding]:
                 line_no, col = offset_to_position(offsets, inner_start + fragment.start())
                 if line_no == element_line:
                     continue  # already reported as the element's own copy
-                add(line_no, col, "punct.ui-period",
+                add(
+                    line_no,
+                    col,
+                    "punct.ui-period",
                     f"this line of the <{tag}> ends with a period: no line of a display "
-                    "heading carries one", piece.strip())
+                    "heading carries one",
+                    piece.strip(),
+                )
 
     if path.endswith((".md", ".mdx")):
         for line_no, line in enumerate(lines, start=1):
             heading = re.match(r"\s{0,3}(#{1,6})\s+(.+?)\s*$", line)
             if heading and is_ui_label(heading.group(2), display=True):
-                add(line_no, line.index(heading.group(2)) + 1, "punct.ui-period",
+                add(
+                    line_no,
+                    line.index(heading.group(2)) + 1,
+                    "punct.ui-period",
                     "heading ends with a period: a heading is a label, not a sentence",
-                    heading.group(2))
+                    heading.group(2),
+                )
 
     for line_no, line in enumerate(lines, start=1):
         for match in UI_ATTRIBUTE_RE.finditer(line):
             key, text = match.group(1), match.group(3)
             if is_ui_label(text, display=True):
-                add(line_no, match.start(3) + 1, "punct.ui-period",
-                    f"{key} ends with a period: short UI copy takes none", text)
+                add(
+                    line_no,
+                    match.start(3) + 1,
+                    "punct.ui-period",
+                    f"{key} ends with a period: short UI copy takes none",
+                    text,
+                )
     return findings
 
 

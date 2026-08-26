@@ -3,6 +3,7 @@
 
 Reports findings, never rewrites files. Exit codes: 0 clean, 1 findings, 2 usage error.
 """
+
 from __future__ import annotations
 
 import argparse
@@ -11,17 +12,44 @@ import json
 import os
 import re
 import sys
+from collections.abc import Iterable, Iterator
 from dataclasses import dataclass
-from typing import Iterable, Iterator
 
 DEFAULT_EXTENSIONS = (
-    ".html", ".htm", ".jsx", ".tsx", ".js", ".ts", ".mjs", ".cjs",
-    ".vue", ".svelte", ".astro", ".md", ".mdx", ".css", ".scss", ".json",
+    ".html",
+    ".htm",
+    ".jsx",
+    ".tsx",
+    ".js",
+    ".ts",
+    ".mjs",
+    ".cjs",
+    ".vue",
+    ".svelte",
+    ".astro",
+    ".md",
+    ".mdx",
+    ".css",
+    ".scss",
+    ".json",
 )
 
 DEFAULT_EXCLUDES = (
-    ".git", "node_modules", "dist", "build", "out", ".next", ".nuxt", ".svelte-kit",
-    "vendor", "coverage", "__pycache__", ".venv", "venv", ".cache", "public/assets",
+    ".git",
+    "node_modules",
+    "dist",
+    "build",
+    "out",
+    ".next",
+    ".nuxt",
+    ".svelte-kit",
+    "vendor",
+    "coverage",
+    "__pycache__",
+    ".venv",
+    "venv",
+    ".cache",
+    "public/assets",
 )
 
 SUPPRESSION_RE = re.compile(
@@ -71,13 +99,23 @@ def build_parser(description: str, epilog: str = "") -> argparse.ArgumentParser:
         epilog=epilog,
         formatter_class=argparse.RawDescriptionHelpFormatter,
     )
-    parser.add_argument("paths", nargs="*", default=["."], help="files or directories to scan (default: .)")
-    parser.add_argument("--ext", help="comma separated extensions to scan, overrides the default set")
-    parser.add_argument("--exclude", help="comma separated directory names to skip, added to the defaults")
+    parser.add_argument(
+        "paths", nargs="*", default=["."], help="files or directories to scan (default: .)"
+    )
+    parser.add_argument(
+        "--ext", help="comma separated extensions to scan, overrides the default set"
+    )
+    parser.add_argument(
+        "--exclude", help="comma separated directory names to skip, added to the defaults"
+    )
     parser.add_argument("--format", choices=("text", "json"), default="text", help="output format")
-    parser.add_argument("--max-findings", type=int, default=0, help="stop after N findings (0 = no limit)")
+    parser.add_argument(
+        "--max-findings", type=int, default=0, help="stop after N findings (0 = no limit)"
+    )
     parser.add_argument("--quiet", action="store_true", help="print findings only, no summary")
-    parser.add_argument("--html", metavar="PATH", help="also write a self-contained HTML report to PATH")
+    parser.add_argument(
+        "--html", metavar="PATH", help="also write a self-contained HTML report to PATH"
+    )
     parser.add_argument("--code", help="comma separated rule codes to keep, e.g. punct.ui-period")
     return parser
 
@@ -94,7 +132,9 @@ def resolve_excludes(raw: str | None) -> tuple[str, ...]:
     return DEFAULT_EXCLUDES + tuple(p for p in extra if p)
 
 
-def iter_files(paths: Iterable[str], extensions: tuple[str, ...], excludes: tuple[str, ...]) -> Iterator[str]:
+def iter_files(
+    paths: Iterable[str], extensions: tuple[str, ...], excludes: tuple[str, ...]
+) -> Iterator[str]:
     seen: set[str] = set()
     for raw in paths:
         if os.path.isfile(raw):
@@ -124,7 +164,7 @@ def iter_files(paths: Iterable[str], extensions: tuple[str, ...], excludes: tupl
 
 def read_lines(path: str) -> list[str] | None:
     try:
-        with open(path, "r", encoding="utf-8") as handle:
+        with open(path, encoding="utf-8") as handle:
             return handle.read().splitlines()
     except (UnicodeDecodeError, OSError):
         return None
@@ -200,7 +240,11 @@ def prose_segments(path: str, lines: list[str]) -> list[Segment]:
                 segments.append(Segment(text, index, match.start(1) + 1, "prose"))
         for match in STRING_RE.finditer(line):
             text = match.group(2)
-            if " " in text and WORDY_RE.search(text) and not text.startswith(("http", "/", "./", "@")):
+            if (
+                " " in text
+                and WORDY_RE.search(text)
+                and not text.startswith(("http", "/", "./", "@"))
+            ):
                 segments.append(Segment(text, index, match.start(2) + 1, "string"))
     return segments
 
@@ -240,7 +284,7 @@ def write_html_report(path: str, findings: list[Finding], scanned: int, tool: st
     import collections
     import datetime
 
-    grouped: "collections.OrderedDict[str, list[Finding]]" = collections.OrderedDict()
+    grouped: collections.OrderedDict[str, list[Finding]] = collections.OrderedDict()
     for finding in findings:
         grouped.setdefault(finding.path, []).append(finding)
 
@@ -343,6 +387,7 @@ def offset_to_position(offsets: list[int], offset: int) -> tuple[int, int]:
     index = max(index, 0)
     return index + 1, offset - offsets[index] + 1
 
+
 TOOL = "audit-text"
 
 DESCRIPTION = """Report typography decisions that were probably never made.
@@ -365,14 +410,30 @@ suppress a justified hit inline:
 """
 
 DEFAULT_FAMILIES = (
-    "arial", "helvetica", "helvetica neue", "roboto", "inter", "open sans",
-    "lato", "poppins", "montserrat", "nunito", "source sans pro", "segoe ui",
-    "space grotesk", "manrope", "dm sans", "plus jakarta sans", "outfit",
+    "arial",
+    "helvetica",
+    "helvetica neue",
+    "roboto",
+    "inter",
+    "open sans",
+    "lato",
+    "poppins",
+    "montserrat",
+    "nunito",
+    "source sans pro",
+    "segoe ui",
+    "space grotesk",
+    "manrope",
+    "dm sans",
+    "plus jakarta sans",
+    "outfit",
 )
 SYSTEM_TOKENS = ("system-ui", "-apple-system", "blinkmacsystemfont", "sans-serif")
 
 FONT_FAMILY_RE = re.compile(r"font-family\s*:\s*([^;{}\n]+)", re.IGNORECASE)
-TAILWIND_FONT_RE = re.compile(r"\b(?:font(?:Family)?)\s*[:=]\s*[\[\('\"]([^\]\)\n]{3,120})", re.IGNORECASE)
+TAILWIND_FONT_RE = re.compile(
+    r"\b(?:font(?:Family)?)\s*[:=]\s*[\[\('\"]([^\]\)\n]{3,120})", re.IGNORECASE
+)
 CLASS_FONT_RE = re.compile(
     r"\bfont-(inter|roboto|arial|lato|poppins|montserrat|opensans|manrope|outfit|grotesk)\b",
     re.IGNORECASE,
@@ -405,16 +466,27 @@ def check_file(path: str, lines: list[str], state: dict) -> list[Finding]:
             families = [normalise(part) for part in stack.split(",") if part.strip()]
             if all(f.startswith("var(") for f in families if f):
                 continue  # the stack is a token; the decision lives where the token is defined
-            named = [f for f in families if f and f not in SYSTEM_TOKENS and not f.startswith("var(")]
+            named = [
+                f for f in families if f and f not in SYSTEM_TOKENS and not f.startswith("var(")
+            ]
             state["families"].update(named)
             hit = next((f for f in named if f in DEFAULT_FAMILIES), None)
             if hit:
-                add(line_no, match.start(1) + 1, "type.default-font",
+                add(
+                    line_no,
+                    match.start(1) + 1,
+                    "type.default-font",
                     f"'{hit}' is a statistical default: choose a family for this brand or record why this one",
-                    line)
+                    line,
+                )
             elif not named and families:
-                add(line_no, match.start(1) + 1, "type.system-stack",
-                    "bare system stack: fine as a performance decision, otherwise an unmade decision", line)
+                add(
+                    line_no,
+                    match.start(1) + 1,
+                    "type.system-stack",
+                    "bare system stack: fine as a performance decision, otherwise an unmade decision",
+                    line,
+                )
 
         for match in TAILWIND_FONT_RE.finditer(line):
             value = match.group(1).lower()
@@ -422,14 +494,24 @@ def check_file(path: str, lines: list[str], state: dict) -> list[Finding]:
                 if family in value:
                     state["declared"] = True
                     state["families"].add(family)
-                    add(line_no, match.start(1) + 1, "type.default-font",
-                        f"'{family}' configured as a theme font: confirm the brand asked for it", line)
+                    add(
+                        line_no,
+                        match.start(1) + 1,
+                        "type.default-font",
+                        f"'{family}' configured as a theme font: confirm the brand asked for it",
+                        line,
+                    )
                     break
 
         for match in CLASS_FONT_RE.finditer(line):
             state["declared"] = True
-            add(line_no, match.start() + 1, "type.default-font",
-                f"utility class '{match.group(0)}' pins a default family", line)
+            add(
+                line_no,
+                match.start() + 1,
+                "type.default-font",
+                f"utility class '{match.group(0)}' pins a default family",
+                line,
+            )
 
         for match in NEXT_FONT_IMPORT_RE.finditer(line):
             for name in match.group(1).split(","):
@@ -438,8 +520,13 @@ def check_file(path: str, lines: list[str], state: dict) -> list[Finding]:
                     state["declared"] = True
                     state["families"].add(family)
                 if family in DEFAULT_FAMILIES:
-                    add(line_no, match.start(1) + 1, "type.font-import",
-                        f"next/font import of '{family}': a default family loaded as a webfont", line)
+                    add(
+                        line_no,
+                        match.start(1) + 1,
+                        "type.font-import",
+                        f"next/font import of '{family}': a default family loaded as a webfont",
+                        line,
+                    )
 
         for match in GOOGLE_FONT_RE.finditer(line):
             family = normalise(match.group(1))
@@ -447,20 +534,39 @@ def check_file(path: str, lines: list[str], state: dict) -> list[Finding]:
                 state["declared"] = True
                 state["families"].add(family)
             if family in DEFAULT_FAMILIES:
-                add(line_no, match.start(1) + 1, "type.font-import",
-                    f"webfont import of '{family}': a default family loaded deliberately, or by habit?", line)
+                add(
+                    line_no,
+                    match.start(1) + 1,
+                    "type.font-import",
+                    f"webfont import of '{family}': a default family loaded deliberately, or by habit?",
+                    line,
+                )
 
         for match in FAINT_TEXT_RE.finditer(line):
-            add(line_no, match.start() + 1, "type.low-contrast",
+            add(
+                line_no,
+                match.start() + 1,
+                "type.low-contrast",
                 f"'{match.group(0)}' on a light surface rarely clears 4.5:1: carry hierarchy with size and weight",
-                line)
+                line,
+            )
         for match in OPACITY_TEXT_RE.finditer(line):
-            add(line_no, match.start() + 1, "type.low-contrast",
-                f"'{match.group(0)}' fades body text: check contrast before shipping", line)
+            add(
+                line_no,
+                match.start() + 1,
+                "type.low-contrast",
+                f"'{match.group(0)}' fades body text: check contrast before shipping",
+                line,
+            )
         for match in SERIF_ITALIC_RE.finditer(line):
-            add(line_no, match.start() + 1, "type.serif-italic",
+            add(
+                line_no,
+                match.start() + 1,
+                "type.serif-italic",
                 "serif italic as emphasis: a second family is a costume, not a hierarchy. "
-                "carry emphasis with size, weight, or position", line)
+                "carry emphasis with size, weight, or position",
+                line,
+            )
 
     return findings
 
@@ -485,16 +591,26 @@ def main(argv: list[str] | None = None) -> int:
         findings.extend(check_file(path, lines, state))
 
     if scanned and not state["declared"] and first_path:
-        findings.append(Finding(
-            first_path, 1, 1, "type.no-decision",
-            "no font-family declared anywhere in the scanned files: the browser default is deciding for you",
-        ))
+        findings.append(
+            Finding(
+                first_path,
+                1,
+                1,
+                "type.no-decision",
+                "no font-family declared anywhere in the scanned files: the browser default is deciding for you",
+            )
+        )
     if len(state["families"]) > 3:
-        findings.append(Finding(
-            first_path or paths[0], 1, 1, "type.too-many-families",
-            f"{len(state['families'])} families in use ({', '.join(sorted(state['families'])[:6])}): "
-            "two is the working maximum",
-        ))
+        findings.append(
+            Finding(
+                first_path or paths[0],
+                1,
+                1,
+                "type.too-many-families",
+                f"{len(state['families'])} families in use ({', '.join(sorted(state['families'])[:6])}): "
+                "two is the working maximum",
+            )
+        )
 
     findings.sort(key=lambda f: (f.path, f.line, f.col, f.code))
     return report(findings, scanned, args, TOOL)

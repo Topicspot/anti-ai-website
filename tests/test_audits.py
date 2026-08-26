@@ -71,7 +71,9 @@ class ExampleFixtures(unittest.TestCase):
 
 class PunctuationChecks(unittest.TestCase):
     def test_em_dash_reported(self):
-        code, output = scan_source(PUNCTUATION, "<p>Build faster \u2014 without sacrificing quality</p>\n")
+        code, output = scan_source(
+            PUNCTUATION, "<p>Build faster \u2014 without sacrificing quality</p>\n"
+        )
         self.assertEqual(code, 1)
         self.assertIn("punct.em-dash", output)
 
@@ -95,7 +97,10 @@ class TerminalPeriodGate(unittest.TestCase):
     """The zero-tolerance rule: display copy carries no terminal period."""
 
     def test_heading_in_any_language_reported(self):
-        code, output = scan_source(PUNCTUATION, "<h1>\u041c\u0438 \u0432\u0436\u0435 \u0432\u043c\u0456\u0454\u043c\u043e AI.</h1>\n")
+        code, output = scan_source(
+            PUNCTUATION,
+            "<h1>\u041c\u0438 \u0432\u0436\u0435 \u0432\u043c\u0456\u0454\u043c\u043e AI.</h1>\n",
+        )
         self.assertEqual(code, 1, output)
         self.assertIn("punct.ui-period", output)
 
@@ -119,7 +124,9 @@ class TerminalPeriodGate(unittest.TestCase):
         self.assertEqual(output.count("punct.ui-period"), 2, output)
 
     def test_content_and_locale_files_scanned(self):
-        source = '{\n  "hero": { "heading": "\u0406\u0434\u0435\u044f." },\n  "cta": "Order now."\n}\n'
+        source = (
+            '{\n  "hero": { "heading": "\u0406\u0434\u0435\u044f." },\n  "cta": "Order now."\n}\n'
+        )
         code, output = scan_source(PUNCTUATION, source, ".json")
         self.assertEqual(code, 1, output)
         self.assertEqual(output.count("punct.ui-period"), 2, output)
@@ -171,7 +178,9 @@ class TypographyChecks(unittest.TestCase):
         self.assertIn("type.default-font", output)
 
     def test_custom_font_accepted(self):
-        code, output = scan_source(TEXT, 'body { font-family: "Bitter", Georgia, serif; }\n', ".css")
+        code, output = scan_source(
+            TEXT, 'body { font-family: "Bitter", Georgia, serif; }\n', ".css"
+        )
         self.assertEqual(code, 0, output)
 
     def test_missing_declaration_reported(self):
@@ -232,9 +241,7 @@ class MergedPatternChecks(unittest.TestCase):
         self.assertIn("slop.section-number", scan_source(SLOP, three)[1])
 
     def test_serif_italic_emphasis_reported(self):
-        code, output = scan_source(
-            TEXT, '<span className="font-serif italic">craft</span>\n'
-        )
+        code, output = scan_source(TEXT, '<span className="font-serif italic">craft</span>\n')
         self.assertEqual(code, 1)
         self.assertIn("type.serif-italic", output)
 

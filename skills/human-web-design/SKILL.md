@@ -131,7 +131,7 @@ Report before you edit, and keep the diff small.
 4. **Report first.** Give the owner a grouped summary before touching anything:
    pattern, confirmed `file:line` hits, one sentence of why, and the proposed repair.
 
-   ```
+   ```text
    slop.gradient      src/Hero.tsx:12   violet-to-blue hero          -> one solid accent
    slop.gradient-text src/Hero.tsx:31   gradient-clipped headline    -> solid ink, larger
    slop.left-border   src/Note.tsx:8    3 coloured callouts          -> 1 aside, rest body
@@ -157,7 +157,7 @@ badge, card title, nav item, price, tooltip, placeholder, alt text, or any other
 piece of screen copy ends without a full stop. Body paragraphs and multi-sentence text
 keep their punctuation as normal.
 
-```
+```text
 Ми вже вміємо AI.   ->  Ми вже вміємо AI
 Ідея.               ->  Ідея
 Built for teams.    ->  Built for teams
@@ -213,7 +213,7 @@ These are the few hard rules. Everything else is judgement.
 
 ## Repository layout
 
-```
+```text
 skills/human-web-design/
 ├── SKILL.md
 ├── references/

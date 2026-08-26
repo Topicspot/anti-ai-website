@@ -51,7 +51,7 @@ Skill discovery differs between clients, and this repository does not claim supp
 for clients it has not been tested against. The layout below is what every Agent
 Skills implementation expects; the parent directory is the part that varies.
 
-```
+```text
 <skills root>/
 └── human-web-design/
     ├── SKILL.md          <- the only mandatory file
@@ -78,7 +78,7 @@ uses a different root, the directory contents do not change.
 `SKILL.md` is readable on its own. Paste it into the system prompt, or reference it
 in a task:
 
-```
+```text
 Follow skills/human-web-design/SKILL.md. Redesign the hero in src/app/page.tsx,
 then run the three audit scripts and report what you kept and why.
 ```
