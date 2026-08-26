@@ -1,0 +1,96 @@
+name: "human-web-design audits"
+description: "Report generic AI design and copy patterns in a frontend repository (punctuation, typography, visual slop)."
+branding:
+  icon: "pen-tool"
+  color: "orange"
+inputs:
+  path:
+    description: "File or directory to scan."
+    required: false
+    default: "."
+  audits:
+    description: "Which audits to run: all, punctuation, text, ai-slop (comma separated)."
+    required: false
+    default: "all"
+  args:
+    description: "Extra CLI arguments passed to every audit (e.g. --exclude vendor)."
+    required: false
+    default: ""
+  html-report:
+    description: "Write HTML reports into this directory (leave empty to disable)."
+    required: false
+    default: ""
+  fail-on-findings:
+    description: "Fail the job when an audit reports findings."
+    required: false
+    default: "true"
+outputs:
+  findings:
+    description: "Total number of findings across the audits that ran."
+    value: ${{ steps.audit.outputs.findings }}
+runs:
+  using: "composite"
+  steps:
+    - name: Set up Python
+      uses: actions/setup-python@v5
+      with:
+        python-version: "3.12"
+    - name: Run human-web-design audits
+      id: audit
+      shell: bash
+      env:
+        HWD_PATH: ${{ inputs.path }}
+        HWD_AUDITS: ${{ inputs.audits }}
+        HWD_ARGS: ${{ inputs.args }}
+        HWD_HTML: ${{ inputs.html-report }}
+        HWD_FAIL: ${{ inputs.fail-on-findings }}
+      run: |
+        set -uo pipefail
+        SCRIPTS="${{ github.action_path }}/skills/human-web-design/scripts"
+
+        if [ "$HWD_AUDITS" = "all" ]; then
+          SELECTED="punctuation text ai-slop"
+        else
+          SELECTED="${HWD_AUDITS//,/ }"
+        fi
+
+        [ -n "$HWD_HTML" ] && mkdir -p "$HWD_HTML"
+
+        total=0
+        failed=0
+        for audit in $SELECTED; do
+          script="$SCRIPTS/audit-$audit.py"
+          if [ ! -f "$script" ]; then
+            echo "::error::unknown audit '$audit' (expected punctuation, text, or ai-slop)"
+            exit 2
+          fi
+          html_args=()
+          [ -n "$HWD_HTML" ] && html_args=(--html "$HWD_HTML/audit-$audit.html")
+
+          json="$RUNNER_TEMP/hwd-$audit.json"
+          python "$script" "$HWD_PATH" --format json ${HWD_ARGS} "${html_args[@]}" > "$json"
+          status=$?
+          if [ "$status" -gt 1 ]; then
+            echo "::error::audit-$audit exited with $status"
+            cat "$json"
+            exit "$status"
+          fi
+
+          count=$(python -c 'import json,sys; print(json.load(open(sys.argv[1]))["finding_count"])' "$json")
+          echo "::group::audit-$audit ($count finding(s))"
+          python "$script" "$HWD_PATH" ${HWD_ARGS} || true
+          echo "::endgroup::"
+
+          total=$((total + count))
+          if [ "$count" -gt 0 ]; then
+            failed=1
+            echo "::warning::audit-$audit reported $count finding(s)"
+          fi
+        done
+
+        echo "findings=$total" >> "$GITHUB_OUTPUT"
+        echo "human-web-design: $total finding(s) across the audits that ran" >> "$GITHUB_STEP_SUMMARY"
+
+        if [ "$failed" = "1" ] && [ "$HWD_FAIL" = "true" ]; then
+          exit 1
+        fi

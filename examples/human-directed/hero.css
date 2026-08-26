@@ -1,0 +1,151 @@
+/*
+ * Type: Bitter for display (slab, reads like printed freight paperwork),
+ * IBM Plex Sans for text, IBM Plex Mono for figures. Three roles, two designers,
+ * one intention. Colour: paper white, ink black, and the safety orange used on
+ * trailer conspicuity tape.
+ */
+
+:root {
+  --font-display: "Bitter", Georgia, serif;
+  --font-text: "IBM Plex Sans", ui-sans-serif, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, monospace;
+
+  --ink: #14110f;
+  --paper: #f7f4ef;
+  --rule: #d9d2c7;
+  --safety: #d8501a;
+
+  --step-0: clamp(1rem, 0.96rem + 0.2vw, 1.125rem);
+  --step-1: clamp(1.35rem, 1.2rem + 0.6vw, 1.6rem);
+  --step-3: clamp(2.6rem, 1.9rem + 3.4vw, 4.75rem);
+}
+
+.hero {
+  display: grid;
+  gap: clamp(2rem, 6vw, 5rem);
+  grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+  align-items: start;
+  padding: clamp(2rem, 6vw, 6rem) clamp(1.25rem, 5vw, 5rem);
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--font-text);
+  font-size: var(--step-0);
+}
+
+.hero__eyebrow {
+  font-family: var(--font-mono);
+  font-size: 0.8125rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--safety);
+}
+
+.hero__title {
+  margin: 0.4em 0 0;
+  max-width: 16ch;
+  font-family: var(--font-display);
+  font-size: var(--step-3);
+  font-weight: 700;
+  line-height: 1.02;
+  letter-spacing: -0.025em;
+  text-wrap: balance;
+}
+
+.hero__lede {
+  max-width: 58ch;
+  margin-top: 1.5rem;
+  font-size: var(--step-1);
+  line-height: 1.5;
+  text-wrap: pretty;
+}
+
+.hero__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem 1.75rem;
+  align-items: baseline;
+  margin-top: 2.5rem;
+}
+
+.button {
+  font: inherit;
+  text-decoration: none;
+}
+
+.button--solid {
+  padding: 0.85rem 1.6rem;
+  background: var(--safety);
+  color: var(--paper);
+  font-weight: 600;
+}
+
+.button--quiet {
+  color: var(--ink);
+  text-decoration: underline;
+  text-underline-offset: 0.35em;
+  text-decoration-thickness: 1px;
+}
+
+.button:focus-visible {
+  outline: 3px solid var(--ink);
+  outline-offset: 3px;
+}
+
+.hero__note {
+  margin-top: 1.5rem;
+  font-family: var(--font-mono);
+  font-size: 0.8125rem;
+}
+
+.hero__board {
+  width: 100%;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+  text-align: left;
+}
+
+.hero__board caption {
+  padding-bottom: 0.75rem;
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  text-align: left;
+}
+
+.hero__board th,
+.hero__board td {
+  padding: 0.85rem 0.5rem;
+  border-bottom: 1px solid var(--rule);
+  font-weight: 400;
+}
+
+.hero__board thead th {
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.hero__rate {
+  font-family: var(--font-mono);
+  color: var(--safety);
+}
+
+.hero__time {
+  font-family: var(--font-mono);
+  color: #5c5751;
+}
+
+@media (max-width: 60rem) {
+  .hero {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
