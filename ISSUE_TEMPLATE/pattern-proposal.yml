@@ -1,0 +1,39 @@
+name: Pattern or guidance proposal
+description: Propose a new pattern, a repair, or a change to the guidance.
+labels: ["guidance"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        The philosophy is specificity over statistical defaults. Proposals that add a
+        prohibition without naming the case where the pattern is correct are closed.
+  - type: textarea
+    id: pattern
+    attributes:
+      label: The pattern
+      description: What does the generated version look like? A snippet or a description.
+    validations:
+      required: true
+  - type: textarea
+    id: justified
+    attributes:
+      label: When is this pattern the right answer?
+    validations:
+      required: true
+  - type: textarea
+    id: repair
+    attributes:
+      label: The repair
+      description: What should an agent do instead when it is not justified?
+    validations:
+      required: true
+  - type: dropdown
+    id: enforcement
+    attributes:
+      label: Can this be checked deterministically?
+      options:
+        - "Yes, a script could detect it"
+        - "Partly, with false positives"
+        - "No, it needs judgement"
+    validations:
+      required: true

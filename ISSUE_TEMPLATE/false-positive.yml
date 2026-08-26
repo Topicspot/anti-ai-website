@@ -1,0 +1,36 @@
+name: False positive in an audit
+description: A check fires on code that is a considered design decision.
+labels: ["bug", "audit"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        A check that fires on well-designed work is treated as a bug. The smallest
+        snippet that reproduces it is the most useful thing you can attach.
+  - type: input
+    id: code
+    attributes:
+      label: Finding code
+      description: The code from the report, for example punct.ui-period
+      placeholder: slop.card-wall
+    validations:
+      required: true
+  - type: textarea
+    id: snippet
+    attributes:
+      label: Snippet
+      description: The smallest input that triggers the finding.
+      render: tsx
+    validations:
+      required: true
+  - type: textarea
+    id: reasoning
+    attributes:
+      label: Why this is the right design decision here
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Python version
+      placeholder: "3.12"
