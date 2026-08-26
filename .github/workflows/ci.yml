@@ -1,0 +1,53 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    name: Skill structure and audits
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.9", "3.12"]
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+
+      - name: Validate the skill structure
+        run: python tools/validate-skill.py skills/human-web-design
+
+      - name: Run the test suite
+        run: python -m unittest discover -s tests -v
+
+      - name: Audits report the generated example
+        run: |
+          set +e
+          status=0
+          for script in skills/human-web-design/scripts/audit-*.py; do
+            python "$script" examples/generated --quiet
+            [ $? -eq 1 ] || status=1
+          done
+          exit $status
+
+      - name: Audits are clean on the art-directed example
+        run: |
+          for script in skills/human-web-design/scripts/audit-*.py; do
+            python "$script" examples/human-directed
+          done
+
+      - name: Scripts expose a usable interface
+        run: |
+          for script in skills/human-web-design/scripts/audit-*.py; do
+            python "$script" --help > /dev/null
+          done
